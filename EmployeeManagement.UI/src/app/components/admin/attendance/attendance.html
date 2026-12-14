@@ -1,0 +1,423 @@
+
+<div class="attendance-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2>Attendance Management</h2>
+      <p>Monitor and manage employee attendance records.</p>
+    </div>
+  </div>
+
+  <!-- ================================= -->
+  <!-- INDIVIDUAL EMPLOYEE ATTENDANCE -->
+  <!-- ================================= -->
+
+  <div class="report-card">
+
+    <div class="report-header">
+      <div>
+        <h3>Individual Attendance Report</h3>
+        <p>Select an employee to view their attendance summary.</p>
+      </div>
+    </div>
+
+    <!-- Employee Selection and Filters -->
+    <div class="report-filters">
+
+      <div class="filter-group employee-select">
+        <label>Select Employee</label>
+
+        <select
+          [(ngModel)]="selectedEmployeeId"
+          (ngModelChange)="loadEmployeeReport()">
+
+          <option [ngValue]="null">Choose Employee</option>
+
+          <option
+            *ngFor="let employee of (employees ?? [])"
+            [ngValue]="employee.id">
+            {{ employee.fullName }} ({{ employee.id }})
+          </option>
+
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Report Period</label>
+
+        <select
+          [(ngModel)]="selectedView"
+          (ngModelChange)="onReportViewChange()">
+
+          <option value="Daily">Daily</option>
+          <option value="Weekly">Weekly</option>
+          <option value="Monthly">Monthly</option>
+
+        </select>
+      </div>
+
+      <!-- Daily / Weekly Date -->
+      <div
+        class="filter-group"
+        *ngIf="selectedView !== 'Monthly'">
+
+        <label>
+          {{ selectedView === 'Daily' ? 'Select Date' : 'Select Week' }}
+        </label>
+
+        <input
+          type="date"
+          [(ngModel)]="selectedDateForReport"
+          (ngModelChange)="loadEmployeeReport()">
+
+      </div>
+
+      <!-- Monthly Date -->
+      <div
+        class="filter-group"
+        *ngIf="selectedView === 'Monthly'">
+
+        <label>Select Month</label>
+
+        <input
+          type="month"
+          [(ngModel)]="selectedMonth"
+          (ngModelChange)="loadEmployeeReport()">
+
+      </div>
+
+    </div>
+
+    <!-- Report Loading -->
+    <div *ngIf="reportLoading" class="report-message">
+      Loading employee attendance report...
+    </div>
+
+    <!-- Report Error -->
+    <div *ngIf="reportError" class="report-error">
+      {{ reportError }}
+    </div>
+
+    <!-- Employee Report -->
+    <ng-container *ngIf="employeeReport as report">
+
+      <div *ngIf="!reportLoading" class="report-content">
+
+        <!-- Selected Employee -->
+        <div class="selected-employee">
+          <div>
+            <h4>{{ report.employee?.fullName }}</h4>
+
+            <p>
+              {{ report.employee?.employeeCode }}
+              <span> | </span>
+              {{ report.employee?.email }}
+            </p>
+          </div>
+
+          <span class="report-period">
+            {{ selectedView }} Report
+          </span>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="summary-grid">
+
+          <div class="summary-card">
+            <div class="summary-icon present-icon">✓</div>
+            <div>
+              <h3>{{ report.summary?.presentDays ?? 0 }}</h3>
+              <p>Present Days</p>
+            </div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-icon late-icon">⌚</div>
+            <div>
+              <h3>{{ report.summary?.lateDays ?? 0 }}</h3>
+              <p>Late Days</p>
+            </div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-icon records-icon">▤</div>
+            <div>
+              <h3>{{ report.summary?.totalRecords ?? 0 }}</h3>
+              <p>Total Records</p>
+            </div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-icon hours-icon">◷</div>
+            <div>
+              <h3>
+                {{ report.summary?.totalWorkingHours ?? 0 | number:'1.2-2' }}
+              </h3>
+              <p>Working Hours</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Individual Attendance History -->
+        <div class="report-table-section">
+
+          <h4>Attendance History</h4>
+
+          <div class="table-responsive">
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Check In</th>
+                  <th>Check Out</th>
+                  <th>Status</th>
+                  <th>Working Hours</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                <tr *ngFor="let record of (report.attendanceRecords ?? [])">
+
+                  <td>
+                    {{ record.attendanceDate | date:'dd MMM yyyy' }}
+                  </td>
+
+                  <td>
+                    {{
+                      record.checkInTime
+                        ? (record.checkInTime | date:'hh:mm a')
+                        : '-'
+                    }}
+                  </td>
+
+                  <td>
+                    {{
+                      record.checkOutTime
+                        ? (record.checkOutTime | date:'hh:mm a')
+                        : '-'
+                    }}
+                  </td>
+
+                  <td>
+                    <span
+                      class="status-badge"
+                      [ngClass]="'status-' + (record.status ?? '').toLowerCase()">
+                      {{ record.status }}
+                    </span>
+                  </td>
+
+                  <td>
+                    {{ record.workingHours ?? 0 | number:'1.2-2' }} hrs
+                  </td>
+
+                </tr>
+
+                <tr *ngIf="(report.attendanceRecords?.length ?? 0) === 0">
+                  <td colspan="5" class="no-data">
+                    No attendance records found for this period.
+                  </td>
+                </tr>
+
+              </tbody>
+            </table>
+
+          </div>
+        </div>
+
+      </div>
+
+    </ng-container>
+
+    <!-- Initial State -->
+    <div
+      *ngIf="!selectedEmployeeId && !reportLoading"
+      class="empty-report">
+
+      <p>Select an employee to view their attendance report.</p>
+
+    </div>
+
+  </div>
+
+  <!-- ================================= -->
+  <!-- ALL EMPLOYEE ATTENDANCE RECORDS -->
+  <!-- ================================= -->
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="message">
+    Loading attendance records...
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Attendance Content -->
+  <div
+    class="attendance-card"
+    *ngIf="!loading && !errorMessage">
+
+    <!-- Table Header -->
+    <div class="table-header">
+      <div>
+        <h3>All Attendance Records</h3>
+        <p>View all employee attendance details.</p>
+      </div>
+
+      <span class="record-count">
+        {{ totalCount ?? 0 }} Records
+      </span>
+    </div>
+
+    <!-- Search and Date Filters -->
+    <div class="filter-section">
+
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+
+        <input
+          type="text"
+          placeholder="Search employee, code or department..."
+          [(ngModel)]="searchText">
+      </div>
+
+      <div class="date-filter">
+
+        <input
+          type="date"
+          [(ngModel)]="selectedDate">
+
+        <button
+          type="button"
+          (click)="selectedDate = ''">
+          Clear Date
+        </button>
+
+      </div>
+
+    </div>
+
+    <!-- All Attendance Table -->
+    <div class="table-responsive">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Employee</th>
+            <th>Department</th>
+            <th>Date</th>
+            <th>Check In</th>
+            <th>Check Out</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let record of (filteredAttendance ?? [])">
+
+            <td>
+              <strong>{{ record.employeeName }}</strong>
+              <small>{{ record.employeeCode }}</small>
+            </td>
+
+            <td>{{ record.department }}</td>
+
+            <td>
+              {{ record.attendanceDate | date:'dd MMM yyyy' }}
+            </td>
+
+            <td>
+              {{
+                record.checkInTime
+                  ? (record.checkInTime | date:'hh:mm a')
+                  : '-'
+              }}
+            </td>
+
+            <td>
+              {{
+                record.checkOutTime
+                  ? (record.checkOutTime | date:'hh:mm a')
+                  : '-'
+              }}
+            </td>
+
+            <td>
+              <span
+                class="status-badge"
+                [ngClass]="'status-' + (record.status ?? '').toLowerCase()">
+                {{ record.status }}
+              </span>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="(filteredAttendance?.length ?? 0) === 0">
+            <td colspan="6" class="no-data">
+              No attendance records found.
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-section">
+
+      <div class="page-size">
+        <label>Rows per page:</label>
+
+        <select
+          [(ngModel)]="pageSize"
+          (ngModelChange)="currentPage = 1; loadAttendance()">
+
+          <option [ngValue]="10">10</option>
+          <option [ngValue]="25">25</option>
+          <option [ngValue]="50">50</option>
+
+        </select>
+      </div>
+
+      <div class="pagination-info">
+        Showing
+        {{ totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1 }}
+        -
+        {{ (currentPage - 1) * pageSize + (attendanceRecords?.length ?? 0) }}
+        of {{ totalCount ?? 0 }}
+      </div>
+
+      <div class="pagination-buttons">
+
+        <button
+          type="button"
+          (click)="previousPage()"
+          [disabled]="currentPage <= 1">
+          Previous
+        </button>
+
+        <span>
+          Page {{ totalPages > 0 ? currentPage : 0 }} of {{ totalPages }}
+        </span>
+
+        <button
+          type="button"
+          (click)="nextPage()"
+          [disabled]="currentPage >= totalPages || totalPages === 0">
+          Next
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

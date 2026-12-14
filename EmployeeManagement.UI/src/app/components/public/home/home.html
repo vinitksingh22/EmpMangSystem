@@ -1,0 +1,139 @@
+
+<div class="home-container">
+
+  <!-- Shared Navbar -->
+  <!-- <app-navbar></app-navbar> -->
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <span class="tagline">WELCOME TO NEXORA TECHNOLOGIES</span>
+
+      <h1>Building a Better Workplace Together.</h1>
+
+      <p>
+        A smarter workplace starts with better management.
+        Manage employees, track leave applications and
+        simplify your organization's daily operations.
+      </p>
+
+      <div class="hero-buttons">
+
+        <a *ngIf="!isLoggedIn"
+           routerLink="/login"
+           class="primary-btn">
+          Login to Portal →
+        </a>
+
+        <a *ngIf="isLoggedIn && role === 'Employee'"
+           routerLink="/leave-history"
+           class="primary-btn">
+          Employee Portal →
+        </a>
+
+        <a *ngIf="isLoggedIn && role === 'Admin'"
+           routerLink="/admin/pending-leaves"
+           class="primary-btn">
+          Admin Dashboard →
+        </a>
+
+        <a href="#about" class="secondary-btn">
+          Explore More
+        </a>
+
+      </div>
+    </div>
+
+    <div class="hero-image">
+      <img
+        src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900"
+        alt="Modern corporate office">
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section class="about-section" id="about">
+    <div class="section-heading">
+      <span>WHO WE ARE</span>
+      <h2>About Our Organization</h2>
+
+      <p>
+        Nexora Technologies is a fictional organization
+        focused on creating a productive, organized and
+        employee-friendly workplace.
+      </p>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section class="services-section" id="services">
+    <div class="section-heading">
+      <span>OUR PLATFORM</span>
+      <h2>Everything in One Place</h2>
+      <p>Simple tools to manage everyday employee operations.</p>
+    </div>
+
+    <div class="service-grid">
+
+      <div class="service-card">
+        <div class="service-icon">👥</div>
+        <h3>Employee Management</h3>
+        <p>Maintain employee profiles and organizational details.</p>
+      </div>
+
+      <div class="service-card">
+        <div class="service-icon">📅</div>
+        <h3>Leave Management</h3>
+        <p>Apply for leave and track application status easily.</p>
+      </div>
+
+      <div class="service-card">
+        <div class="service-icon">🛡️</div>
+        <h3>Admin Dashboard</h3>
+        <p>Manage employees and approve or reject leave requests.</p>
+      </div>
+
+      <div class="service-card">
+        <div class="service-icon">📋</div>
+        <h3>Company Policies</h3>
+        <p>Access workplace guidelines and company information.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Policies Section -->
+  <section class="policies-section" id="policies">
+    <div class="section-heading">
+      <span>WORKPLACE GUIDELINES</span>
+      <h2>Our Workplace Principles</h2>
+    </div>
+
+    <div class="policy-list">
+      <p>✓ Maintain professional conduct and respect colleagues.</p>
+      <p>✓ Follow company working hours and attendance rules.</p>
+      <p>✓ Submit leave applications through the employee portal.</p>
+      <p>✓ Protect company information and employee data.</p>
+    </div>
+  </section>
+
+  <!-- Login CTA -->
+  <section class="cta-section">
+    <h2>Ready to Access Your Account?</h2>
+    <p>Sign in to your Employee or Administrator portal.</p>
+
+    <a *ngIf="!isLoggedIn"
+       routerLink="/login"
+       class="primary-btn">
+      Login Now →
+    </a>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <h3>Nexora Technologies</h3>
+    <p>Smart Management. Better Workplace.</p>
+    <p>© 2026 Nexora Technologies. All rights reserved.</p>
+  </footer>
+
+</div>

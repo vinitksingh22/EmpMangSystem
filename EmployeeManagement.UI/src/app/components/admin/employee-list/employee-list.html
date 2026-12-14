@@ -1,0 +1,304 @@
+
+<div class="page-container">
+  <main class="main-content">
+
+    <!-- Page Heading -->
+    <div class="page-heading">
+      <div>
+        <h1>Employee Management</h1>
+        <p>View and manage all employees in your organization.</p>
+      </div>
+
+      <a routerLink="/admin/create-employee" class="add-button">
+        + Add Employee
+      </a>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-card">
+      <div>
+        <span>Total Employees</span>
+        <h2>{{ employees.length }}</h2>
+      </div>
+
+      <div>
+        <span>Filtered Results</span>
+        <h2>{{ filteredEmployees.length }}</h2>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-section">
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="onSearchChange()"
+        placeholder="Search by name, email, employee ID or department...">
+    </div>
+
+    <!-- Loading -->
+    <div class="status-message" *ngIf="isLoading">
+      Loading employees...
+    </div>
+
+    <!-- Error -->
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+      <button type="button" (click)="loadEmployees()">Retry</button>
+    </div>
+
+    <!-- Success -->
+    <div class="success-message" *ngIf="successMessage">
+      {{ successMessage }}
+    </div>
+
+    <!-- Employee Table -->
+    <div class="table-container" *ngIf="!isLoading && !errorMessage">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Employee ID</th>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Department</th>
+            <th>Department ID</th>
+            <th>Designation</th>
+            <th>Joining Date</th>
+            <th>Employment Type</th>
+            <th>Status</th>
+            <th>Salary</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let employee of paginatedEmployees">
+
+            <td>
+              <span class="employee-code">
+                {{ employee.employeeCode }}
+              </span>
+            </td>
+
+            <td>{{ employee.fullName }}</td>
+            <td>{{ employee.email }}</td>
+            <td>{{ employee.phoneNumber }}</td>
+            <td>{{ employee.departmentName || 'Unassigned' }}</td>
+            <td>{{ employee.departmentId ?? 'N/A' }}</td>
+            <td>{{ employee.designation }}</td>
+
+            <td>
+              {{ employee.dateOfJoining | date:'dd MMM yyyy' }}
+            </td>
+
+            <td>{{ employee.employmentType }}</td>
+
+            <td>
+              <span
+                class="status-badge"
+                [class.active]="employee.isActive"
+                [class.blocked]="!employee.isActive">
+                {{ employee.isActive ? 'Active' : 'Blocked' }}
+              </span>
+            </td>
+
+            <td>
+              {{ employee.salary | currency:'INR':'symbol':'1.0-0' }}
+            </td>
+
+            <td class="action-buttons">
+
+              <button
+                type="button"
+                class="edit-btn"
+                (click)="openEditForm(employee)">
+                Edit
+              </button>
+
+              <button
+                type="button"
+                *ngIf="employee.isActive"
+                class="block-btn"
+                (click)="updateEmployeeStatus(employee, false)">
+                Block
+              </button>
+
+              <button
+                type="button"
+                *ngIf="!employee.isActive"
+                class="unblock-btn"
+                (click)="updateEmployeeStatus(employee, true)">
+                Unblock
+              </button>
+
+              <button
+                type="button"
+                class="reset-password-btn"
+                [disabled]="!employee.userId"
+                (click)="resetEmployeePassword(employee)">
+                Reset Password
+              </button>
+
+            </td>
+          </tr>
+
+          <tr *ngIf="filteredEmployees.length === 0">
+            <td colspan="12" class="empty-message">
+              No employees found.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <div class="pagination-container" *ngIf="filteredEmployees.length > 0">
+
+        <div class="pagination-info">
+          Showing
+          <strong>
+            {{ (currentPage - 1) * pageSize + 1 }}
+          </strong>
+          to
+          <strong>
+            {{ (currentPage - 1) * pageSize + paginatedEmployees.length }}
+          </strong>
+          of
+          <strong>{{ filteredEmployees.length }}</strong>
+          employees
+        </div>
+
+        <div class="pagination-controls">
+
+          <div class="page-size">
+            <label for="pageSize">Rows per page:</label>
+
+            <select
+              id="pageSize"
+              [(ngModel)]="pageSize"
+              (ngModelChange)="changePageSize()">
+
+              <option [ngValue]="10">10</option>
+              <option [ngValue]="25">25</option>
+              <option [ngValue]="50">50</option>
+
+            </select>
+          </div>
+
+          <button
+            type="button"
+            class="pagination-btn"
+            (click)="previousPage()"
+            [disabled]="currentPage <= 1">
+            Previous
+          </button>
+
+          <span class="page-number">
+            Page {{ currentPage }} of {{ totalPages }}
+          </span>
+
+          <button
+            type="button"
+            class="pagination-btn"
+            (click)="nextPage()"
+            [disabled]="currentPage >= totalPages">
+            Next
+          </button>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Edit Employee Popup -->
+    <div class="modal-overlay" *ngIf="showEditForm">
+
+      <div class="modal-content">
+
+        <h2>Edit Employee</h2>
+
+        <form (ngSubmit)="updateEmployee()">
+
+          <label>Full Name</label>
+          <input
+            type="text"
+            [(ngModel)]="editEmployee.fullName"
+            name="fullName"
+            required>
+
+          <label>Email</label>
+          <input
+            type="email"
+            [(ngModel)]="editEmployee.email"
+            name="email"
+            required>
+
+          <label>Phone Number</label>
+          <input
+            type="text"
+            [(ngModel)]="editEmployee.phoneNumber"
+            name="phoneNumber"
+            required>
+
+          <label>Department</label>
+          <select
+            [(ngModel)]="editEmployee.departmentId"
+            name="departmentId"
+            required>
+
+            <option
+              *ngFor="let department of departments"
+              [ngValue]="department.id">
+              {{ department.departmentName }}
+            </option>
+
+          </select>
+
+          <label>Designation</label>
+          <input
+            type="text"
+            [(ngModel)]="editEmployee.designation"
+            name="designation"
+            required>
+
+          <label>Salary</label>
+          <input
+            type="number"
+            [(ngModel)]="editEmployee.salary"
+            name="salary"
+            required>
+
+          <label>Employment Type</label>
+          <select
+            [(ngModel)]="editEmployee.employmentType"
+            name="employmentType"
+            required>
+
+            <option value="Full-time">Full-time</option>
+            <option value="Part-time">Part-time</option>
+            <option value="Contract">Contract</option>
+            <option value="Internship">Internship</option>
+
+          </select>
+
+          <div class="modal-actions">
+
+            <button type="submit" [disabled]="isSaving">
+              {{ isSaving ? 'Saving...' : 'Update Employee' }}
+            </button>
+
+            <button
+              type="button"
+              (click)="closeEditForm()">
+              Cancel
+            </button>
+
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+  </main>
+</div>

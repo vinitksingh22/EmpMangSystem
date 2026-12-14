@@ -1,0 +1,107 @@
+
+<div class="department-container">
+
+  <div class="page-header">
+    <div>
+      <h2>Department Management</h2>
+      <p>Manage your organization's departments</p>
+    </div>
+
+    <button class="add-btn" (click)="openAddForm()">
+      + Add Department
+    </button>
+  </div>
+
+  <div class="department-card">
+    <h3>All Departments</h3>
+
+    <p *ngIf="loading">Loading departments...</p>
+    <p class="error-message" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+    <table *ngIf="!loading">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Department Name</th>
+          <th>Description</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let department of departments">
+          <td>{{ department.id }}</td>
+          <td>{{ department.departmentName }}</td>
+          <td>{{ department.description }}</td>
+
+          <td>
+            <span class="status-badge"
+              [ngClass]="department.isActive ? 'active' : 'inactive'">
+              {{ department.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+
+          <td>
+            <button
+              class="edit-btn"
+              (click)="openEditForm(department)">
+              Edit
+            </button>
+
+            <button
+              class="toggle-btn"
+              (click)="toggleDepartmentStatus(department)">
+              {{ department.isActive ? 'Deactivate' : 'Activate' }}
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="departments.length === 0">
+          <td colspan="5">No departments found.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Add / Edit Department Form -->
+  <div class="form-overlay" *ngIf="showForm">
+
+    <div class="department-form">
+
+      <h3>{{ isEditMode ? 'Edit Department' : 'Add Department' }}</h3>
+
+      <label>Department Name</label>
+      <input
+        type="text"
+        [(ngModel)]="departmentName"
+        placeholder="Enter department name">
+
+      <label>Description</label>
+      <textarea
+        [(ngModel)]="description"
+        placeholder="Enter description">
+      </textarea>
+
+      <p class="error-message" *ngIf="formError">
+        {{ formError }}
+      </p>
+
+      <button
+        class="add-btn"
+        (click)="saveDepartment()"
+        [disabled]="saving">
+        {{ saving ? 'Saving...' : (isEditMode ? 'Update Department' : 'Save Department') }}
+      </button>
+
+      <button
+        class="toggle-btn"
+        (click)="closeForm()"
+        [disabled]="saving">
+        Cancel
+      </button>
+
+    </div>
+  </div>
+
+</div>

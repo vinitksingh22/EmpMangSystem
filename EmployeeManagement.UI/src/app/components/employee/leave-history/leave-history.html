@@ -1,0 +1,54 @@
+
+<div class="history-container">
+
+  <div class="history-header">
+    <div>
+      <h2>My Leave History</h2>
+      <p class="subtitle">
+        Track all your leave applications and their status.
+      </p>
+    </div>
+
+      
+  </div>
+
+  <p *ngIf="errorMessage" class="error">
+    {{ errorMessage }}
+  </p>
+
+  <div class="table-wrapper" *ngIf="leaves.length > 0">
+    <table>
+      <thead>
+        <tr>
+          <th>Leave ID</th>
+          <th>Reason</th>
+          <th>Start Date</th>
+          <th>End Date</th>
+          <th>Applied On</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let leave of leaves">
+          <td>{{ leave.id }}</td>
+          <td>{{ leave.reason }}</td>
+          <td>{{ leave.startDate | date:'dd MMM yyyy' }}</td>
+          <td>{{ leave.endDate | date:'dd MMM yyyy' }}</td>
+          <td>{{ leave.appliedOn | date:'dd MMM yyyy' }}</td>
+          <td>
+            <span class="status" [ngClass]="leave.status.toLowerCase()">
+              {{ leave.status }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty-state" *ngIf="leaves.length === 0 && !errorMessage">
+    <h3>No Leave Applications Yet</h3>
+    <p>Your leave applications will appear here.</p>
+  </div>
+
+</div>

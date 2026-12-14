@@ -1,0 +1,223 @@
+
+<div class="page-container">
+
+  <main class="main-content">
+
+    <div class="page-heading">
+      <div>
+        <h1>Create Employee</h1>
+        <p>Register a new employee in your organization.</p>
+      </div>
+    </div>
+
+    <!-- Success Message -->
+    <div class="success-message" *ngIf="successMessage">
+      {{ successMessage }}
+
+      <strong *ngIf="generatedEmployeeCode">
+        Employee ID: {{ generatedEmployeeCode }}
+      </strong>
+    </div>
+
+    <!-- Error Message -->
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Registration Form -->
+    <form [formGroup]="employeeForm" (ngSubmit)="createEmployee()">
+
+      <!-- Personal Information -->
+      <section class="form-section">
+        <h3>Personal Information</h3>
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input
+              type="text"
+              formControlName="fullName"
+              placeholder="Enter full name">
+
+            <small *ngIf="employeeForm.get('fullName')?.touched && employeeForm.get('fullName')?.invalid">
+              Full name is required.
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label>Email Address *</label>
+            <input
+              type="email"
+              formControlName="email"
+              placeholder="employee@example.com">
+
+            <small *ngIf="employeeForm.get('email')?.touched && employeeForm.get('email')?.invalid">
+              Enter a valid email address.
+            </small>
+          </div>
+
+          <div class="form-group">
+            <label>Phone Number *</label>
+            <input
+              type="tel"
+              formControlName="phoneNumber"
+              maxlength="10"
+              placeholder="10-digit mobile number">
+
+            <small *ngIf="employeeForm.get('phoneNumber')?.touched && employeeForm.get('phoneNumber')?.invalid">
+              Enter a valid 10-digit phone number.
+            </small>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Employment Information -->
+      <section class="form-section">
+        <h3>Employment Information</h3>
+
+        <div class="form-grid">
+
+          <!-- Department Dropdown -->
+          <div class="form-group">
+            <label>Department *</label>
+
+            <select formControlName="department">
+              <option value="">Select Department</option>
+
+              <option
+                *ngFor="let department of departments"
+                [value]="department.id">
+                {{ department.departmentName }}
+              </option>
+            </select>
+
+            <small
+              *ngIf="employeeForm.get('department')?.touched &&
+                     employeeForm.get('department')?.hasError('required')">
+              Department is required.
+            </small>
+
+            <small *ngIf="departments.length === 0">
+              No active departments available.
+            </small>
+          </div>
+
+          <!-- Designation -->
+          <div class="form-group">
+            <label>Designation *</label>
+            <input
+              type="text"
+              formControlName="designation"
+              placeholder="e.g. Software Developer">
+          </div>
+
+          <!-- Date of Joining -->
+          <div class="form-group">
+            <label>Date of Joining *</label>
+            <input
+              type="date"
+              formControlName="dateOfJoining">
+          </div>
+
+          <!-- Employment Type -->
+          <div class="form-group">
+            <label>Employment Type *</label>
+            <select formControlName="employmentType">
+              <option value="Full-time">Full-time</option>
+              <option value="Part-time">Part-time</option>
+              <option value="Contract">Contract</option>
+              <option value="Internship">Internship</option>
+            </select>
+          </div>
+
+          <!-- Salary -->
+          <div class="form-group">
+            <label>Monthly Salary (₹) *</label>
+            <input
+              type="number"
+              formControlName="salary"
+              min="0"
+              placeholder="Enter salary">
+          </div>
+
+          <!-- Reporting Manager -->
+          <div class="form-group">
+            <label>Reporting Manager (Optional)</label>
+
+            <select formControlName="reportingManagerId">
+              <option [ngValue]="null">No Reporting Manager</option>
+
+              <option
+                *ngFor="let manager of managers"
+                [ngValue]="manager.id">
+                {{ manager.fullName }} - {{ manager.employeeCode }}
+              </option>
+            </select>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Account Information -->
+      <section class="form-section">
+        <h3>Account Information</h3>
+
+        <div class="form-grid">
+
+          <!-- Password -->
+          <div class="form-group">
+            <label>Password *</label>
+
+            <div class="password-field">
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                formControlName="password"
+                placeholder="Minimum 8 characters">
+
+              <button
+                type="button"
+                (click)="showPassword = !showPassword">
+                {{ showPassword ? 'Hide' : 'Show' }}
+              </button>
+            </div>
+
+            <small *ngIf="employeeForm.get('password')?.touched && employeeForm.get('password')?.invalid">
+              Password must contain at least 8 characters.
+            </small>
+          </div>
+
+          <!-- Confirm Password -->
+          <div class="form-group">
+            <label>Confirm Password *</label>
+
+            <input
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="confirmPassword"
+              placeholder="Re-enter password">
+
+            <small *ngIf="employeeForm.get('confirmPassword')?.touched && employeeForm.get('confirmPassword')?.invalid">
+              Confirm password is required.
+            </small>
+          </div>
+
+        </div>
+
+        <p class="form-note">
+          Employee ID will be generated automatically.
+          The employee role will be assigned by the system.
+        </p>
+      </section>
+
+      <!-- Submit -->
+      <div class="form-actions">
+        <button type="submit" [disabled]="isLoading">
+          {{ isLoading ? 'Creating Employee...' : 'Create Employee' }}
+        </button>
+      </div>
+
+    </form>
+
+  </main>
+</div>

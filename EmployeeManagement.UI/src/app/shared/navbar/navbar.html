@@ -1,0 +1,88 @@
+
+<header class="navbar">
+
+  <!-- Company Logo -->
+  <div class="brand">
+    <div class="logo-icon">N</div>
+
+    <div class="brand-info">
+      <h2>Nexora Technologies</h2>
+      <span>{{ role === 'Admin' ? 'Admin Portal' : 'Employee Portal' }}</span>
+    </div>
+  </div>
+
+  <!-- Navigation Links -->
+  <nav class="nav-actions">
+
+    <!-- Public Navigation -->
+    <ng-container *ngIf="!isLoggedIn">
+      <a routerLink="/">Home</a>
+      <a routerLink="/login" class="login-btn">Login</a>
+    </ng-container>
+
+    <!-- Employee Navigation -->
+    <ng-container *ngIf="isLoggedIn && role === 'Employee'">
+      <a routerLink="/employee/attendance">Attendance</a>
+      <a routerLink="/leave-history">Leave History</a>
+      <a routerLink="/apply-leave">Apply Leave</a>
+    </ng-container>
+
+    <!-- Admin Navigation -->
+    <ng-container *ngIf="isLoggedIn && role === 'Admin'">
+      <a routerLink="/admin/dashboard">Dashboard</a>
+      <a routerLink="/admin/attendance">Attendance</a>
+      <a routerLink="/admin/pending-leaves">Pending Leaves</a>
+      <a routerLink="/admin/employee-list">Employees</a>
+      <a routerLink="/admin/create-employee">Create Employee</a>
+    </ng-container>
+
+    <!-- Profile Dropdown -->
+    <div class="profile-container" *ngIf="isLoggedIn">
+
+      <!-- Profile Button -->
+      <button
+        type="button"
+        class="profile-btn"
+        [attr.aria-expanded]="profileMenuOpen"
+        (click)="toggleProfileMenu()">
+
+        <span class="profile-avatar">
+          {{ user?.fullName?.charAt(0) || 'U' }}
+        </span>
+
+        <span>{{ user?.fullName }}</span>
+
+        <span class="arrow">
+          {{ profileMenuOpen ? '⌃' : '⌄' }}
+        </span>
+      </button>
+
+      <!-- Dropdown Menu -->
+      <div
+        class="profile-dropdown"
+        *ngIf="profileMenuOpen">
+
+        <div class="profile-info">
+          <strong>{{ user?.fullName }}</strong>
+          <small>{{ role }}</small>
+        </div>
+
+        <a
+          routerLink="/my-profile"
+          (click)="closeProfileMenu()">
+          My Profile
+        </a>
+
+        <button
+          type="button"
+          class="dropdown-logout"
+          (click)="authServices.logout()">
+          Logout
+        </button>
+
+      </div>
+
+    </div>
+
+  </nav>
+</header>

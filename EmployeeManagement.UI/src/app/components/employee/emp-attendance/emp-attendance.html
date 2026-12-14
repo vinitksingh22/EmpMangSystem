@@ -1,0 +1,220 @@
+
+<div class="attendance-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2>My Attendance</h2>
+      <p>Track your daily attendance and working hours.</p>
+    </div>
+    <div class="today-date">
+      {{ today | date:'EEEE, dd MMMM yyyy' }}
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div *ngIf="successMessage" class="success-message">
+    {{ successMessage }}
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Today's Attendance -->
+  <div class="attendance-card">
+    <div class="card-heading">
+      <div>
+        <h3>Today's Attendance</h3>
+        <p>Record your arrival and departure time.</p>
+      </div>
+
+      <span class="status-badge"
+        [ngClass]="hasCheckedIn
+          ? (hasCheckedOut ? 'status-completed' : 'status-present')
+          : 'status-pending'">
+        {{ hasCheckedIn
+          ? (hasCheckedOut ? 'Completed' : 'Checked In')
+          : 'Not Started' }}
+      </span>
+    </div>
+
+    <div class="attendance-details">
+      <div class="time-card">
+        <div class="time-icon checkin-icon">↘</div>
+        <h4>Check In</h4>
+        <div class="time-value">
+          {{ formatTime(todayRecord?.checkInTime || null) }}
+        </div>
+        <p>{{ hasCheckedIn ? 'Arrival recorded' : 'Not checked in yet' }}</p>
+      </div>
+
+      <div class="time-card">
+        <div class="time-icon checkout-icon">↗</div>
+        <h4>Check Out</h4>
+        <div class="time-value">
+          {{ formatTime(todayRecord?.checkOutTime || null) }}
+        </div>
+        <p>{{ hasCheckedOut ? 'Departure recorded' : 'Not checked out yet' }}</p>
+      </div>
+    </div>
+
+    <div class="attendance-actions">
+      <button class="checkin-button"
+        [disabled]="hasCheckedIn || actionLoading"
+        (click)="checkIn()">
+        {{ actionLoading && !hasCheckedIn ? 'Processing...' :
+           (hasCheckedIn ? 'Already Checked In' : 'Check In') }}
+      </button>
+
+      <button class="checkout-button"
+        [disabled]="!hasCheckedIn || hasCheckedOut || actionLoading"
+        (click)="checkOut()">
+        {{ actionLoading && hasCheckedIn && !hasCheckedOut ? 'Processing...' :
+           (hasCheckedOut ? 'Already Checked Out' : 'Check Out') }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Attendance History -->
+  <div class="attendance-card history-card">
+
+    <div class="card-heading">
+      <div>
+        <h3>Attendance History</h3>
+        <p>View your daily, weekly and monthly attendance.</p>
+      </div>
+    </div>
+
+    <!-- View Selection -->
+    <div class="filter-section">
+
+      <div class="view-selector">
+        <button
+          type="button"
+          [class.active]="selectedView === 'Daily'"
+          (click)="selectedView = 'Daily'; onViewChange()">
+          Daily
+        </button>
+
+        <button
+          type="button"
+          [class.active]="selectedView === 'Weekly'"
+          (click)="selectedView = 'Weekly'; onViewChange()">
+          Weekly
+        </button>
+
+        <button
+          type="button"
+          [class.active]="selectedView === 'Monthly'"
+          (click)="selectedView = 'Monthly'; onViewChange()">
+          Monthly
+        </button>
+      </div>
+
+      <!-- Daily / Weekly Date Picker -->
+      <div class="date-filter" *ngIf="selectedView !== 'Monthly'">
+        <label for="attendanceDate">
+          {{ selectedView === 'Daily' ? 'Select Date' : 'Select a date in the week' }}
+        </label>
+
+        <input
+          id="attendanceDate"
+          type="date"
+          [(ngModel)]="selectedDate"
+          (change)="onDateChange()">
+      </div>
+
+      <!-- Monthly Picker -->
+      <div class="date-filter" *ngIf="selectedView === 'Monthly'">
+        <label for="attendanceMonth">Select Month</label>
+
+        <input
+          id="attendanceMonth"
+          type="month"
+          [(ngModel)]="selectedMonth"
+          (change)="onMonthChange()">
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-grid">
+
+      <div class="summary-box">
+        <span>Present Days</span>
+        <h3>{{ totalPresentDays }}</h3>
+      </div>
+
+      <div class="summary-box">
+        <span>Late Days</span>
+        <h3>{{ totalLateDays }}</h3>
+      </div>
+
+      <div class="summary-box">
+        <span>Total Working Hours</span>
+        <h3>{{ formatWorkingHours(totalWorkingHours) }}</h3>
+      </div>
+
+      <div class="summary-box">
+        <span>Total Records</span>
+        <h3>{{ attendanceRecords.length }}</h3>
+      </div>
+
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-message">
+      Loading attendance history...
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive" *ngIf="!loading">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Check In</th>
+            <th>Check Out</th>
+            <th>Working Hours</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let record of attendanceRecords">
+
+            <td>
+              {{ record.attendanceDate | date:'dd MMM yyyy' }}
+            </td>
+
+            <td>{{ formatTime(record.checkInTime) }}</td>
+
+            <td>{{ formatTime(record.checkOutTime) }}</td>
+
+            <td>
+              {{ formatWorkingHours(record.workingHours || 0) }}
+            </td>
+
+            <td>
+              <span class="status-badge"
+                [ngClass]="'status-' + record.status.toLowerCase()">
+                {{ record.status }}
+              </span>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="attendanceRecords.length === 0">
+            <td colspan="5" class="no-data">
+              No attendance records found for this period.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+
+  </div>
+
+</div>

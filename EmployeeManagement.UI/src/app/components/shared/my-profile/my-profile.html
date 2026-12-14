@@ -1,0 +1,81 @@
+
+<div class="profile-page">
+
+  <div class="page-heading">
+    <h2>My Profile</h2>
+    <p>View your personal and account information.</p>
+  </div>
+
+  <div *ngIf="loading" class="message">
+    Loading your profile...
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+
+  <div class="profile-card" *ngIf="!loading && profile">
+
+    <div class="profile-header">
+
+      <div class="profile-avatar">
+{{ profile?.fullName ? profile.fullName.charAt(0) : 'U' }}      </div>
+
+      <div>
+        <h2>{{ profile.fullName }}</h2>
+        <span class="role-badge">{{ profile.role }}</span>
+      </div>
+
+    </div>
+
+    <div class="profile-details">
+
+      <div class="detail-item">
+        <label>Full Name</label>
+        <p>{{ profile.fullName }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Email Address</label>
+        <p>{{ profile.email }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Role</label>
+        <p>{{ profile.role }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Employee ID</label>
+        <p>{{ profile.employeeCode || 'Not applicable' }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Department</label>
+        <p>{{ profile.department || 'Not applicable' }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Designation</label>
+        <p>{{ profile.designation || 'Not applicable' }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Phone Number</label>
+        <p>{{ profile.phoneNumber || 'Not available' }}</p>
+      </div>
+
+      <div class="detail-item">
+        <label>Date of Joining</label>
+        <p>
+          {{ profile.dateOfJoining
+            ? (profile.dateOfJoining | date:'dd MMM yyyy')
+            : 'Not applicable' }}
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
